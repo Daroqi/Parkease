@@ -4,7 +4,6 @@ import FileHandling.RecordSystem;
 import MODELS.Car;
 import MODELS.Motorcycle;
 import MODELS.Truck;
-import SYSTEM.PlateNumber;
 import java.util.Scanner;
 import Calculations.AdditionClass;
 
@@ -43,9 +42,7 @@ public class Main {
         vehicleType = myCar.getVehicleType();
         int rate = myCar.getRate();
 
-        PlateNumber plateInfo = new PlateNumber(ownerName, plateNum);
-
-        // TIME INPUT 
+        // TIME INPUT
         System.out.print("Enter the time you parked (24-hr, e.g. 12:00): ");
         String timeIn = input.nextLine();
 
@@ -59,7 +56,7 @@ public class Main {
         AdditionClass calc = new AdditionClass();
         int total = calc.GetTotalRate(rate, hours);
 
-       // RECEIPT
+        // RECEIPT
         System.out.println("\n==========================================");
         System.out.println("            RON PARKING COMPANY");
         System.out.println("                 RECEIPT");
