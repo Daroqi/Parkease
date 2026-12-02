@@ -4,6 +4,8 @@ import FileHandling.RecordSystem;
 import MODELS.Car;
 import MODELS.Motorcycle;
 import MODELS.Truck;
+import SYSTEM.ParkingSystem;
+
 import java.util.Scanner;
 import Calculations.AdditionClass;
 
@@ -56,30 +58,12 @@ public class Main {
         AdditionClass calc = new AdditionClass();
         int total = calc.GetTotalRate(rate, hours);
 
-        // RECEIPT
-        System.out.println("\n==========================================");
-        System.out.println("            RON PARKING COMPANY");
-        System.out.println("                 RECEIPT");
-        System.out.println("==========================================");
-        System.out.printf("%-20s %s%n", "Customer:", ownerName);
-        System.out.printf("%-20s %s%n", "Plate Number:", plateNum);
-        System.out.printf("%-20s %s%n", "Vehicle Brand:", brand);
-        System.out.printf("%-20s %s%n", "Vehicle Type:", vehicleType);
-        System.out.println("------------------------------------------");
-        System.out.printf("%-20s %s%n", "Time In:", timeIn);
-        System.out.printf("%-20s %s%n", "Time Out:", timeOut);
-        System.out.printf("%-20s %d min%n", "Duration:", minutes);
-        System.out.printf("%-20s %d hr(s)%n", "Billed Hours:", hours);
-        System.out.println("------------------------------------------");
-        System.out.printf("%-20s %d per hour%n", "Rate:", rate);
-        System.out.printf("%-20s %d x %d%n", "Computation:", rate, hours);
-        System.out.println("==========================================");
-        System.out.printf("%-20s %d%n", "TOTAL PAYMENT:", total);
-        System.out.println("==========================================");
-        System.out.println("     Thank you for parking with us!");
+        // RECEIPT (built once, printed and saved)
+        String receipt = buildReceipt(ownerName, plateNum, brand, vehicleType, timeIn, timeOut, minutes, hours, rate, total);
+        System.out.println(receipt);
 
         // FILE HANDLING
-        RecordSystem.saveRecord(ownerName, plateNum, brand, vehicleType, hours, total);
+        ParkingSystem.saveReceipt(receipt);
 
         System.out.print("\nView all saved records? (yes/no): ");
         String choice = input.nextLine();
@@ -88,6 +72,37 @@ public class Main {
         }
 
         input.close();
+    }
+
+    // Builds the receipt text so it can be printed AND saved identically
+    public static String buildReceipt(String ownerName, String plateNum, String brand,
+                                      String vehicleType, String timeIn, String timeOut,
+                                      int minutes, int hours, int rate, int total) {
+        StringBuilder sb = new StringBuilder();
+        String line1 = "==========================================";
+        String line2 = "------------------------------------------";
+
+        sb.append("\n").append(line1).append("\n");
+        sb.append("            RON PARKING COMPANY\n");
+        sb.append("                 RECEIPT\n");
+        sb.append(line1).append("\n");
+        sb.append(String.format("%-20s %s%n", "Customer:", ownerName));
+        sb.append(String.format("%-20s %s%n", "Plate Number:", plateNum));
+        sb.append(String.format("%-20s %s%n", "Vehicle Brand:", brand));
+        sb.append(String.format("%-20s %s%n", "Vehicle Type:", vehicleType));
+        sb.append(line2).append("\n");
+        sb.append(String.format("%-20s %s%n", "Time In:", timeIn));
+        sb.append(String.format("%-20s %s%n", "Time Out:", timeOut));
+        sb.append(String.format("%-20s %d min%n", "Duration:", minutes));
+        sb.append(String.format("%-20s %d hr(s)%n", "Billed Hours:", hours));
+        sb.append(line2).append("\n");
+        sb.append(String.format("%-20s %d per hour%n", "Rate:", rate));
+        sb.append(String.format("%-20s %d x %d%n", "Computation:", rate, hours));
+        sb.append(line1).append("\n");
+        sb.append(String.format("%-20s %d%n", "TOTAL PAYMENT:", total));
+        sb.append(line1).append("\n");
+        sb.append("     Thank you for parking with us!\n");
+        return sb.toString();
     }
 
     // Converts "HH:MM" into total minutes

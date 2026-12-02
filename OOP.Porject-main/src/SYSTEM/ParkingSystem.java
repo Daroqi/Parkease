@@ -1,5 +1,9 @@
 package SYSTEM;
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+
         // STATIC METHOD & STATIC KEYWORD
 public class ParkingSystem {
 
@@ -9,6 +13,16 @@ public class ParkingSystem {
 
     public static int Time(int T1) {
         return T1;
+    }
+
+    // Saves the receipt text to ParkingSystem.txt
+    public static void saveReceipt(String receipt) {
+        // true = append, so each receipt is added instead of overwriting
+        try (PrintWriter out = new PrintWriter(new FileWriter("ParkingSystem.txt", true))) {
+            out.println(receipt);
+        } catch (IOException e) {
+            System.out.println("Error saving receipt: " + e.getMessage());
+        }
     }
 
     public String Cars;
