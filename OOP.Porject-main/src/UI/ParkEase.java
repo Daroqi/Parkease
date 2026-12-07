@@ -264,16 +264,16 @@ public class ParkEase extends JFrame {
             });
         }
 
-        @Override protected void paintComponent(Graphics g0) {
-            Graphics2D g = aa(g0);
-            Rectangle d = (Rectangle) getClientProperty("d");
-            int dw = d != null ? d.width : getWidth();
-            int dh = d != null ? d.height : getHeight();
-            g.scale(getWidth() / (double) dw, getHeight() / (double) dh);
-            painter.paint(g, dw, dh, hover);
-            g.dispose();
-        }
+    @Override protected void paintComponent(Graphics g0) {
+        Graphics2D g = aa(g0);
+        Rectangle d = (Rectangle) getClientProperty("d");
+        int dw = d != null ? d.width : getWidth();
+        int dh = d != null ? d.height : getHeight();
+        g.scale(getWidth() / (double) dw, getHeight() / (double) dh);
+        painter.paint(g, dw, dh, hover);
+        g.dispose();
     }
+}
 
     /** Pill button. bg == null means text-only; border != null draws an outline. */
     static Clickable pill(Supplier text, Color bg, Color fg, Color border, float size, Runnable action) {
@@ -329,7 +329,7 @@ public class ParkEase extends JFrame {
         }
     }
 
-    static abstract class Screen extends JPanel {
+        static abstract class Screen extends JPanel {
         final Color bg;
         Screen(Color bg) {
             this.bg = bg;
@@ -339,16 +339,37 @@ public class ParkEase extends JFrame {
         }
         abstract void draw(Graphics2D g);
         @Override protected void paintComponent(Graphics g0) {
-            Graphics2D g = aa(g0);
-            g.setColor(bg);
-            g.fillRect(0, 0, getWidth(), getHeight());
-            double s = Math.min(getWidth() / (double) W, getHeight() / (double) H);
-            g.translate((getWidth() - W * s) / 2.0, (getHeight() - H * s) / 2.0);
-            g.scale(s, s);
-            g.clipRect(0, 0, W, H);
-            draw(g);
-            g.dispose();
-        }
+        Graphics2D g = aa(g0);
+
+        // 1. Stage background fills the entire window
+        g.setPaint(new GradientPaint(0, 0, new Color(0x061A5A),
+                getWidth(), getHeight(), new Color(0x1746D6)));
+        g.fillRect(0, 0, getWidth(), getHeight());
+
+        double s  = Math.min(getWidth() / (double) W, getHeight() / (double) H);
+        double ox = (getWidth()  - W * s) / 2.0;
+        double oy = (getHeight() - H * s) / 2.0;
+        boolean wide = getWidth() > getHeight() * 0.8;
+
+        // 2. Soft shadow behind the phone card
+        if (wide) {
+            for (int i = 14; i >= 1; i--) {
+                g.setColor(new Color(0, 0, 0, 5));
+                double grow = i * 2.0 * s;
+                 g.fill(new RoundRectangle2D.Double(ox - grow, oy - grow + 8 * s, W * s + grow * 2, H * s + grow * 2, (44 * s) + grow, (44 * s) + grow));
+    }
+}
+
+        // 3. Draw the screen, clipped to a rounded card
+        g.translate(ox, oy);
+        g.scale(s, s);
+        if (wide) g.clip(new RoundRectangle2D.Double(0, 0, W, H, 40, 40));
+        else      g.clipRect(0, 0, W, H);
+        g.setColor(bg);
+        g.fillRect(0, 0, W, H);
+        draw(g);
+        g.dispose();
+    }
         <T extends JComponent> T put(T c, int x, int y, int w, int h) {
             c.putClientProperty("d", new Rectangle(x, y, w, h));
             c.setBounds(x, y, w, h);
@@ -372,7 +393,6 @@ public class ParkEase extends JFrame {
         Welcome() {
             super(NAVY);
             put(pill("Get started", WHITE, NAVY, null, 18, () -> go("login")), 28, 700, 334, 56);
-            put(pill("Sign in", NAVY, WHITE, null, 18, () -> go("login")), 28, 770, 334, 36);
         }
 
         @Override void draw(Graphics2D g) {
@@ -458,18 +478,24 @@ public class ParkEase extends JFrame {
             g.setColor(BG);
             g.fillRect(0, 0, W, H);
             txt(g, ownerName.isEmpty() ? "Good morning" : "Good morning, " + ownerName, 20, 73, f(Font.PLAIN, 16), GRAY);
-            txt(g, "Where are you parking", 20, 111, f(Font.BOLD, 31), NAVY);
+            txt(g, "Looking for a Parking spot", 20, 111, f(Font.BOLD, 25), NAVY);
             txt(g, "today?", 20, 146, f(Font.BOLD, 31), NAVY);
 
             // Parked-now card
             rr(g, BLUE, 20, 238, 350, 195, 30);
-            rr(g, CHIP, 40, 258, 118, 30, 30);
+            Font chipF = f(Font.BOLD, 15);
+            String chipText = "No Vehicle parked";
+                int chipW = g.getFontMetrics(chipF).stringWidth(chipText) + 44;
+                rr(g, CHIP, 40, 258, chipW, 30, 30);
+                g.setColor(YELLOW);
+                g.fill(new Ellipse2D.Double(52, 269, 9, 9));
+                txt(g, chipText, 68, 279, chipF, YELLOW);
             g.setColor(YELLOW);
             g.fill(new Ellipse2D.Double(52, 269, 9, 9));
-            txt(g, "Parked now", 68, 279, f(Font.BOLD, 15), YELLOW);
+            txt(g, "No Vehicle parked", 68, 279, f(Font.BOLD, 15), YELLOW);
             txt(g, G_NAME[0], 40, 326, f(Font.BOLD, 26), WHITE);
-            txt(g, "Level 2 \u00B7 Bay 14", 40, 349, f(Font.PLAIN, 16), PALE);
-            txt(g, "1h 42m", 40, 407, f(Font.BOLD, 48), YELLOW);
+            txt(g, "No current Park", 40, 349, f(Font.PLAIN, 16), PALE);
+            txt(g, "00:00", 40, 407, f(Font.BOLD, 48), YELLOW);
             int tw = g.getFontMetrics(f(Font.BOLD, 48)).stringWidth("1h 42m");
             txt(g, "left", 40 + tw + 8, 407, f(Font.PLAIN, 16), PALE);
 
@@ -487,8 +513,8 @@ public class ParkEase extends JFrame {
         MapScreen() {
             super(MAP);
             put(searchPill("Where are you headed?", () ->
-                JOptionPane.showInputDialog(this, "Where are you headed?", "Search", JOptionPane.PLAIN_MESSAGE)), 20, 56, 350, 60);
-
+                JOptionPane.showInputDialog(this, "Where are you headed?", "Search", JOptionPane.PLAIN_MESSAGE)), 76, 56, 294, 60);
+                    put(backBtn("home"), 20, 60, 48, 48);
             for (int i = 0; i < 2; i++) {
                 final int idx = i;
                 put(new Clickable((g, w, h, hover) -> {
@@ -612,6 +638,7 @@ public class ParkEase extends JFrame {
                 JOptionPane.showMessageDialog(this, "Gate opening\u2026 drive straight in!", "Open gate",
                     JOptionPane.INFORMATION_MESSAGE)), 28, 680, 334, 56);
             put(pill("Extend time", null, WHITE, WHITE, 19, () -> go("reserve")), 28, 748, 334, 56);
+            put(backBtn("receipt"), 28, 22, 40, 40);
         }
 
         @Override void draw(Graphics2D g) {
@@ -664,13 +691,14 @@ public class ParkEase extends JFrame {
             put(pill("Walk me to my car", null, WHITE, null, 18, () ->
                 JOptionPane.showMessageDialog(this, "Head to Level 2, Bay 14.\nTake the elevator to B2 and turn left.",
                     "Walk me to my car", JOptionPane.INFORMATION_MESSAGE)), 28, 770, 334, 36);
+                    put(backBtn("home"), 24, 52, 40, 40);
         }
 
         @Override void draw(Graphics2D g) {
             g.setColor(NAVY);
             g.fillRect(0, 0, W, H);
             tunnel(g);
-            txt(g, "ParkEase", 28, 82, f(Font.BOLD, 26), WHITE);
+            txt(g, "ParkEase", 76, 82, f(Font.BOLD, 26), WHITE);
 
             rr(g, YELLOW, 126, 206, 138, 36, 36);
             boxTxt(g, "Level 2 \u00B7 Bay 14", 126, 206, 138, 36, f(Font.BOLD, 16.5f), NAVY);
@@ -682,7 +710,7 @@ public class ParkEase extends JFrame {
             txt(g, "Entered", 48, 470, f(Font.PLAIN, 16), PALE);
             txt(g, "9:15 AM", 48, 497, f(Font.BOLD, 21), WHITE);
             rtxt(g, "Ends", 342, 470, f(Font.PLAIN, 16), PALE);
-            rtxt(g, "11:15 AM", 342, 497, f(Font.BOLD, 21), WHITE);
+            rtxt(g, "11:15 AM", 342, 497, f(Font.BOLD, 21), WHITE); 
         }
     }
 
@@ -729,7 +757,7 @@ public class ParkEase extends JFrame {
                 }, () -> { vehicleIdx = idx; Login.this.repaint(); }), xs[i], 478, 106, 48);
             }
 
-            put(pill("Sign in", WHITE, NAVY, null, 19, this::submit), 28, 700, 334, 56);
+            put(pill("Let's Park", WHITE, NAVY, null, 19, this::submit), 28, 700, 334, 56);
             put(pill("Back", null, WHITE, null, 18, () -> go("welcome")), 28, 770, 334, 36);
         }
 
@@ -768,6 +796,7 @@ public class ParkEase extends JFrame {
             super(BLUE);
             put(pill("Continue", WHITE, NAVY, null, 19, () -> go("pass")), 28, 640, 334, 56);
             put(pill("View all records", null, WHITE, WHITE, 19, ParkEase::showRecords), 28, 708, 334, 56);
+            put(backBtn("home"), 28, 8, 36, 36);
         }
 
         static void dash(Graphics2D g, double y) {
@@ -857,4 +886,21 @@ public class ParkEase extends JFrame {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new ParkEase().setVisible(true));
     }
+    static Clickable backBtn(String target) {
+        return new Clickable((g, w, h, hover) -> {
+            rr(g, new Color(20, 40, 110, 20), 0, 3, w, h, w);        // soft shadow
+            rr(g, WHITE, 0, 0, w, h - 2, w);
+            if (hover) rr(g, new Color(23, 70, 214, 18), 0, 0, w, h - 2, w);
+            double k = w / 48.0;                                      // scale chevron to button size
+            g.setColor(NAVY);
+            g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            Path2D p = new Path2D.Double();
+            p.moveTo(w / 2.0 + 4 * k, (h - 2) / 2.0 - 9 * k);
+            p.lineTo(w / 2.0 - 4 * k, (h - 2) / 2.0 - 1 * k);
+            p.lineTo(w / 2.0 + 4 * k, (h - 2) / 2.0 + 7 * k);
+            g.draw(p);
+        }, () -> go(target));
+    }
+
 }
+
